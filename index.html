@@ -436,6 +436,47 @@
 
     .divider { height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); margin:0 32px; }
 
+    /* ── Moments With Us ── */
+    .moments { padding:110px 0; }
+    .moments-grid {
+      display:grid;
+      grid-template-columns:1.3fr 1fr;
+      grid-template-rows:auto auto;
+      gap:14px;
+      margin-top:52px;
+    }
+    .moment-card {
+      position:relative; overflow:hidden;
+      border-radius:var(--radius); border:1px solid var(--border);
+      transition:border-color .3s, transform .35s;
+      cursor:none;
+    }
+    .moment-card:hover { border-color:var(--border-hi); transform:scale(1.015); }
+    .moment-card img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      filter:brightness(.80) saturate(1.1);
+      transition:filter .4s, transform .5s;
+    }
+    .moment-card:hover img { filter:brightness(.92) saturate(1.2); transform:scale(1.04); }
+    .moment-tall { grid-row:span 2; height:560px; }
+    .moment-card:not(.moment-tall):not(.moment-wide) { height:270px; }
+    .moment-wide { grid-column:span 1; height:270px; }
+    .moment-overlay {
+      position:absolute; bottom:0; left:0; right:0;
+      padding:22px 24px;
+      background:linear-gradient(to top, rgba(7,8,12,.82) 0%, transparent 100%);
+    }
+    .moment-overlay span {
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.1rem; font-weight:300; font-style:italic;
+      color:rgba(255,255,255,.78);
+    }
+    @media (max-width:900px) {
+      .moments-grid { grid-template-columns:1fr; }
+      .moment-tall,.moment-wide { height:260px; grid-row:auto; grid-column:auto; }
+      .moment-card:not(.moment-tall):not(.moment-wide) { height:220px; }
+    }
+
     /* Scroll reveal */
     .reveal { opacity:0; transform:translateY(28px); transition:opacity .7s ease,transform .7s ease; }
     .reveal.visible { opacity:1; transform:translateY(0); }
@@ -470,6 +511,7 @@
         <li><a href="#menu">Menu</a></li>
         <li><a href="#ambience">The Space</a></li>
         <li><a href="#events">Events</a></li>
+        <li><a href="#moments">Gallery</a></li>
         <li><a href="#reservation">Reserve</a></li>
       </ul>
       <button class="nav-cta" onclick="document.getElementById('reservation').scrollIntoView({behavior:'smooth'})">Reserve a Table</button>
@@ -846,6 +888,34 @@
           <div class="review-stars">★★★★★</div>
           <div class="review-text">"We hosted our anniversary dinner here and it was perfect from start to finish. The private event team thought of everything we didn't even know to ask for."</div>
           <div class="review-author">— DoorDash Review</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOMENTS WITH US -->
+  <section class="moments" id="moments">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">— Moments With Us</div>
+        <h2 class="section-title">Life at <em>The Estate</em></h2>
+      </div>
+      <div class="moments-grid reveal">
+        <div class="moment-card moment-tall">
+          <img src="images/fireplace-terrace.webp" alt="Outdoor fireplace terrace" loading="lazy" />
+          <div class="moment-overlay"><span>Outdoor Fireplace Terrace</span></div>
+        </div>
+        <div class="moment-card">
+          <img src="images/cafe-exterior-2.webp" alt="The Estate cafe exterior" loading="lazy" />
+          <div class="moment-overlay"><span>The Cafe</span></div>
+        </div>
+        <div class="moment-card">
+          <img src="images/coffee-wall.jpg" alt="Coffee wall decor" loading="lazy" />
+          <div class="moment-overlay"><span>Coffee Corner</span></div>
+        </div>
+        <div class="moment-card moment-wide">
+          <img src="images/rustic-furniture.jpg" alt="Rustic stone furniture" loading="lazy" />
+          <div class="moment-overlay"><span>Rustic Seating</span></div>
         </div>
       </div>
     </div>
