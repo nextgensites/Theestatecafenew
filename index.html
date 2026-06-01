@@ -674,19 +674,19 @@
           <div class="menu-badge">Appetizer · #2 Most Liked</div>
           <h3>Eggrolls</h3>
           <p>Crispy golden eggrolls crafted by our expert culinary team, served with house dipping sauce</p>
-          <div class="menu-price">$13</div>
+          <div class="menu-price">₹399</div>
         </div>
         <div class="menu-item" data-cat="appetizers">
           <div class="menu-badge">Appetizer · #3 Most Liked</div>
           <h3>Wings</h3>
           <p>Perfectly seasoned wings, available in multiple preparations. A fan favourite at The Estate Cafe</p>
-          <div class="menu-price">$16</div>
+          <div class="menu-price">₹499</div>
         </div>
         <div class="menu-item" data-cat="entrees">
           <div class="menu-badge">Entrée · #1 Most Liked</div>
           <h3>Lamb Lollipops</h3>
           <p>Our signature dish — beautifully frenched lamb chops, expertly prepared and plated with Estate finesse</p>
-          <div class="menu-price">$32</div>
+          <div class="menu-price">₹999</div>
         </div>
         <div class="menu-item" data-cat="entrees">
           <div class="menu-badge">Entrée · Grilled Classics</div>
@@ -709,14 +709,14 @@
         <div class="menu-item" data-cat="drinks">
           <div class="menu-badge">Cocktail · Craft</div>
           <h3>Craft Cocktails</h3>
-          <p>Twists on classic American cocktails alongside specialty drinks featuring kitchen-inspired flavour profiles</p>
+          <p>Handcrafted specialty drinks and refreshing mocktails featuring locally inspired flavour profiles and premium ingredients</p>
           <div class="menu-price">Ask Staff</div>
         </div>
         <div class="menu-item" data-cat="drinks">
           <div class="menu-badge">Beverages</div>
           <h3>Coca-Cola</h3>
           <p>Ice-cold Coca-Cola and a full selection of beverages to complement every dish on the menu</p>
-          <div class="menu-price">2 for $4</div>
+          <div class="menu-price">₹80</div>
         </div>
         <div class="menu-item" data-cat="appetizers">
           <div class="menu-badge">Soup & Salad</div>
@@ -770,7 +770,7 @@
             <div class="event-icon">🎉</div>
             <h3>Private Events & Parties</h3>
             <p>From intimate anniversaries to extravagant celebrations — our dedicated events team handles every detail.</p>
-            <a href="mailto:info@theestaterl.com" class="event-link">Enquire Now</a>
+            <a href="https://wa.me/919480747818?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20a%20Private%20Event%20at%20The%20Estate%20Cafe." target="_blank" rel="noopener" class="event-link">Enquire Now</a>
           </div>
         </div>
         <div class="event-card event-card-photo">
@@ -779,15 +779,15 @@
             <div class="event-icon">🍽️</div>
             <h3>Corporate & Group Dining</h3>
             <p>Plated courses, buffet-style dinners — all customisable to your preferences by our experienced culinary team.</p>
-            <a href="mailto:info@theestaterl.com" class="event-link">Plan Your Event</a>
+            <a href="https://wa.me/919480747818?text=Hi%2C%20I%27d%20like%20to%20plan%20a%20Corporate%20or%20Group%20Dining%20event%20at%20The%20Estate%20Cafe." target="_blank" rel="noopener" class="event-link">Plan Your Event</a>
           </div>
         </div>
         <div class="event-card event-card-photo">
           <img src="images/coffee-wall.jpg" alt="Coffee corner" loading="lazy" />
           <div class="event-card-overlay">
-            <div class="event-icon">📺</div>
-            <h3>Game Nights & Sports</h3>
-            <p>Catch every big game on our five flatscreen TVs. Byaravalli's favourite destination for game nights.</p>
+            <div class="event-icon">🔥</div>
+            <h3>Bonfire Nights</h3>
+            <p>Gather around the fire under a canopy of stars — the perfect setting for an evening of warmth, stories, and great food.</p>
             <a href="#reservation" class="event-link">Book Your Spot</a>
           </div>
         </div>
@@ -846,21 +846,21 @@
           <div class="form-row">
             <div class="form-group">
               <label>First Name</label>
-              <input type="text" placeholder="First name" />
+              <input id="res-fname" type="text" placeholder="First name" />
             </div>
             <div class="form-group">
               <label>Last Name</label>
-              <input type="text" placeholder="Last name" />
+              <input id="res-lname" type="text" placeholder="Last name" />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
               <label>Date</label>
-              <input type="date" />
+              <input id="res-date" type="date" />
             </div>
             <div class="form-group">
               <label>Time</label>
-              <select>
+              <select id="res-time">
                 <option>11:00 AM</option>
                 <option>12:00 PM</option>
                 <option>1:00 PM</option>
@@ -875,7 +875,7 @@
           <div class="form-row">
             <div class="form-group">
               <label>Guests</label>
-              <select>
+              <select id="res-guests">
                 <option>1 Guest</option>
                 <option>2 Guests</option>
                 <option>3 Guests</option>
@@ -885,24 +885,35 @@
             </div>
             <div class="form-group">
               <label>Occasion</label>
-              <select>
+              <select id="res-occasion">
                 <option>Dinner</option>
                 <option>Lunch</option>
                 <option>Anniversary</option>
                 <option>Birthday</option>
                 <option>Corporate</option>
-                <option>Game Night</option>
+                <option>Bonfire Night</option>
+                <option>Nature Walk</option>
               </select>
             </div>
           </div>
           <div class="form-group" style="margin-top:12px">
-            <label>Email</label>
-            <input type="email" placeholder="your@email.com" />
+            <label>Phone Number</label>
+            <input type="tel" id="res-phone" placeholder="Your WhatsApp number" />
           </div>
-          <button class="btn-reserve">Request Reservation</button>
+          <button class="btn-reserve" onclick="sendReservation(event)">Request via WhatsApp</button>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- MAP -->
+  <section style="padding:0; line-height:0;">
+    <iframe
+      src="https://maps.google.com/maps?q=Byaravalli,Karnataka,India&output=embed&z=13"
+      width="100%" height="380" style="border:0; display:block; filter:grayscale(30%) contrast(1.1);"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      title="The Estate Cafe location">
+    </iframe>
   </section>
 
   <!-- REVIEWS -->
@@ -926,7 +937,7 @@
         <div class="review-card">
           <div class="review-stars">★★★★★</div>
           <div class="review-text">"We hosted our anniversary dinner here and it was perfect from start to finish. The private event team thought of everything we didn't even know to ask for."</div>
-          <div class="review-author">— DoorDash Review</div>
+          <div class="review-author">— Google Review, Byaravalli</div>
         </div>
       </div>
     </div>
@@ -1020,6 +1031,20 @@
         o.style.transform=`translate(${x*f}px,${y*f}px) scale(${1+i*.03})`;
       });
     });
+  </script>
+
+  <script>
+    function sendReservation(e) {
+      e.preventDefault();
+      const name = (document.getElementById('res-fname').value + ' ' + document.getElementById('res-lname').value).trim() || 'Guest';
+      const date = document.getElementById('res-date').value || 'TBD';
+      const time = document.getElementById('res-time').value;
+      const guests = document.getElementById('res-guests').value;
+      const occasion = document.getElementById('res-occasion').value;
+      const phone = document.getElementById('res-phone').value;
+      const msg = `Hi, I'd like to make a reservation at The Estate Cafe.\n\n📛 Name: ${name}\n📅 Date: ${date}\n🕐 Time: ${time}\n👥 Guests: ${guests}\n🎉 Occasion: ${occasion}${phone ? '\n📞 My number: ' + phone : ''}`;
+      window.open('https://wa.me/919480747818?text=' + encodeURIComponent(msg), '_blank');
+    }
   </script>
 
   <!-- WhatsApp Floating Button -->
