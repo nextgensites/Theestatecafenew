@@ -1,48 +1,946 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Estate Cafe</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Estate Restaurant & Lounge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #07080c;
+      --surface:    rgba(255,255,255,0.04);
+      --surface-md: rgba(255,255,255,0.07);
+      --surface-hi: rgba(255,255,255,0.11);
+      --border:     rgba(255,255,255,0.09);
+      --border-hi:  rgba(255,255,255,0.20);
+      --text:       #f0ede8;
+      --text-dim:   rgba(240,237,232,0.55);
+      --text-faint: rgba(240,237,232,0.28);
+      --gold:       #c9a96e;
+      --gold-soft:  rgba(201,169,110,0.12);
+      --gold-glow:  rgba(201,169,110,0.22);
+      --radius:     20px;
+      --radius-lg:  32px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Cursor */
+    #cursor {
+      position: fixed; top:0; left:0; z-index:9999;
+      width:10px; height:10px;
+      background: var(--gold); border-radius:50%;
+      pointer-events:none; transform:translate(-50%,-50%);
+      transition: width .25s, height .25s;
+    }
+    #cursor-ring {
+      position: fixed; top:0; left:0; z-index:9998;
+      width:38px; height:38px;
+      border:1px solid rgba(201,169,110,0.45); border-radius:50%;
+      pointer-events:none; transform:translate(-50%,-50%);
+      transition: transform .18s cubic-bezier(.17,.67,.38,.98), width .3s, height .3s, opacity .3s;
+    }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width:58px; height:58px; opacity:.65; }
+
+    /* Ambient orbs */
+    .ambient { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .orb { position:absolute; border-radius:50%; filter:blur(110px); opacity:.5; animation:drift 20s ease-in-out infinite alternate; }
+    .orb-1 { width:650px; height:600px; background:radial-gradient(circle,rgba(201,169,110,.32) 0%,transparent 70%); top:-180px; left:-120px; animation-duration:22s; }
+    .orb-2 { width:480px; height:480px; background:radial-gradient(circle,rgba(120,170,130,.22) 0%,transparent 70%); top:45%; right:-100px; animation-duration:28s; animation-delay:-9s; }
+    .orb-3 { width:700px; height:380px; background:radial-gradient(circle,rgba(90,110,190,.16) 0%,transparent 70%); bottom:-80px; left:25%; animation-duration:24s; animation-delay:-5s; }
+    @keyframes drift { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(55px,38px) scale(1.1);} }
+
+    /* Noise */
+    body::after {
+      content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity:.025;
+    }
+
+    .container { max-width:1180px; margin:0 auto; padding:0 32px; }
+
+    /* ── Nav ── */
+    nav {
+      position:fixed; top:22px; left:50%; transform:translateX(-50%);
+      z-index:100; width:calc(100% - 48px); max-width:920px;
+    }
+    .nav-inner {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:13px 26px;
+      background:rgba(10,11,16,.65);
+      backdrop-filter:blur(44px) saturate(1.6);
+      -webkit-backdrop-filter:blur(44px) saturate(1.6);
+      border:1px solid var(--border);
+      border-radius:100px;
+    }
+    .nav-logo {
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.05rem; font-weight:400; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--text); text-decoration:none;
+    }
+    .nav-logo span { color:var(--gold); }
+    .nav-links { display:flex; gap:30px; list-style:none; }
+    .nav-links a {
+      font-size:.7rem; font-weight:300; letter-spacing:.16em; text-transform:uppercase;
+      color:var(--text-dim); text-decoration:none; transition:color .2s;
+    }
+    .nav-links a:hover { color:var(--text); }
+    .nav-cta {
+      font-size:.7rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase;
+      color:var(--bg); background:var(--gold); border:none; border-radius:100px;
+      padding:9px 22px; cursor:none; transition:opacity .2s, transform .2s;
+    }
+    .nav-cta:hover { opacity:.86; transform:scale(1.04); }
+
+    /* ── Hero ── */
+    .hero {
+      position:relative; z-index:2;
+      min-height:100vh;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:140px 32px 80px;
+    }
+    .hero-pill {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 16px;
+      background:rgba(201,169,110,.10); border:1px solid rgba(201,169,110,.28);
+      border-radius:100px;
+      font-size:.65rem; font-weight:400; letter-spacing:.22em; text-transform:uppercase; color:var(--gold);
+      margin-bottom:38px;
+      animation:fadeUp 1s ease both;
+    }
+    .hero-pill::before { content:''; display:block; width:6px; height:6px; background:var(--gold); border-radius:50%; animation:blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.25;} }
+
+    .hero-title {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(4.2rem,10.5vw,8.8rem);
+      font-weight:300; line-height:.92; letter-spacing:-.01em;
+      animation:fadeUp 1s ease .1s both;
+    }
+    .hero-title em { font-style:italic; color:var(--gold); }
+    .hero-subtitle {
+      font-size:.82rem; font-weight:300; letter-spacing:.24em; text-transform:uppercase;
+      color:var(--text-dim); margin-top:26px;
+      animation:fadeUp 1s ease .2s both;
+    }
+
+    /* Hero image band */
+    .hero-img-row {
+      display:flex; gap:14px; margin-top:52px; flex-wrap:wrap; justify-content:center;
+      animation:fadeUp 1s ease .3s both;
+    }
+    .hero-img-card {
+      width:180px; height:130px; border-radius:16px; overflow:hidden;
+      border:1px solid var(--border);
+      transition:transform .35s, border-color .3s;
+      position:relative;
+    }
+    .hero-img-card:hover { transform:scale(1.05) translateY(-4px); border-color:var(--border-hi); }
+    .hero-img-card img {
+      width:100%; height:100%; object-fit:cover;
+      filter:brightness(.78) saturate(1.1);
+      transition:filter .3s;
+    }
+    .hero-img-card:hover img { filter:brightness(.92) saturate(1.2); }
+    .hero-img-card .img-label {
+      position:absolute; bottom:10px; left:12px;
+      font-size:.58rem; letter-spacing:.16em; text-transform:uppercase;
+      color:rgba(255,255,255,.6);
+    }
+
+    .hero-cards {
+      display:flex; gap:14px; margin-top:36px; flex-wrap:wrap; justify-content:center;
+      animation:fadeUp 1s ease .42s both;
+    }
+    .hero-card {
+      padding:18px 26px;
+      background:var(--surface);
+      backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+      border:1px solid var(--border); border-radius:var(--radius);
+      text-align:left; min-width:150px;
+      transition:border-color .3s, background .3s, transform .3s;
+    }
+    .hero-card:hover { border-color:var(--border-hi); background:var(--surface-hi); transform:translateY(-4px); }
+    .hero-card-label { font-size:.6rem; letter-spacing:.2em; text-transform:uppercase; color:var(--text-faint); margin-bottom:5px; }
+    .hero-card-val { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:400; color:var(--text); }
+    .hero-card-val span { color:var(--gold); }
+
+    .hero-scroll {
+      margin-top:58px; animation:fadeUp 1s ease .55s both;
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+    }
+    .hero-scroll span { font-size:.6rem; letter-spacing:.26em; text-transform:uppercase; color:var(--text-faint); }
+    .scroll-line { width:1px; height:48px; background:linear-gradient(to bottom,var(--gold),transparent); animation:scrollAnim 2s ease-in-out infinite; }
+    @keyframes scrollAnim { 0%,100%{opacity:0;transform:scaleY(.2);transform-origin:top;} 50%{opacity:1;transform:scaleY(1);} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(26px);} to{opacity:1;transform:translateY(0);} }
+
+    /* Section shared */
+    section { position:relative; z-index:2; }
+    .section-label { font-size:.6rem; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+    .section-title { font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,4.8vw,3.6rem); font-weight:300; line-height:1.06; }
+    .section-title em { font-style:italic; color:var(--gold); }
+
+    /* ── About ── */
+    .about { padding:120px 0; }
+    .about-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:52px;
+    }
+    .about-main {
+      grid-row:span 2;
+      background:var(--surface-md);
+      backdrop-filter:blur(32px); -webkit-backdrop-filter:blur(32px);
+      border:1px solid var(--border); border-radius:var(--radius-lg);
+      overflow:hidden; position:relative; min-height:460px;
+      transition:border-color .3s;
+    }
+    .about-main:hover { border-color:var(--border-hi); }
+    .about-main img { width:100%; height:100%; object-fit:cover; display:block; filter:brightness(.72) saturate(1.1); }
+    .about-main-overlay {
+      position:absolute; bottom:0; left:0; right:0;
+      padding:36px 40px;
+      background:linear-gradient(to top, rgba(7,8,12,.92) 0%, transparent 100%);
+    }
+    .about-main-overlay h3 { font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:400; margin-bottom:10px; }
+    .about-main-overlay p { font-size:.8rem; font-weight:300; line-height:1.72; color:var(--text-dim); }
+    .about-small {
+      padding:30px 34px;
+      background:var(--surface);
+      backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      border:1px solid var(--border); border-radius:var(--radius);
+      display:flex; flex-direction:column; justify-content:space-between;
+      min-height:200px; overflow:hidden; position:relative;
+      transition:border-color .3s, background .3s, transform .3s;
+    }
+    .about-small:hover { border-color:var(--border-hi); background:var(--surface-hi); transform:translateY(-3px); }
+    .about-small-icon { font-size:1.7rem; margin-bottom:12px; }
+    .about-small h4 { font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-weight:400; margin-bottom:7px; }
+    .about-small p { font-size:.76rem; font-weight:300; line-height:1.68; color:var(--text-dim); }
+
+    /* ── Stats ── */
+    .stats { padding:0 0 100px; }
+    .stats-bar {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:1px; background:var(--border);
+      border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden;
+    }
+    .stat-item {
+      padding:38px 32px;
+      background:var(--surface);
+      backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      text-align:center; transition:background .3s;
+    }
+    .stat-item:hover { background:var(--surface-hi); }
+    .stat-num { font-family:'Cormorant Garamond',serif; font-size:2.9rem; font-weight:300; color:var(--gold); line-height:1; }
+    .stat-label { font-size:.65rem; font-weight:300; letter-spacing:.2em; text-transform:uppercase; color:var(--text-dim); margin-top:7px; }
+
+    /* ── Menu ── */
+    .menu-section { padding:110px 0; }
+    .menu-tabs {
+      display:flex; gap:6px; margin:38px 0;
+      background:var(--surface); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      border:1px solid var(--border); border-radius:100px;
+      padding:5px; width:fit-content;
+    }
+    .tab-btn {
+      font-family:'Jost',sans-serif; font-size:.7rem; font-weight:400; letter-spacing:.14em; text-transform:uppercase;
+      color:var(--text-dim); background:transparent; border:none;
+      padding:10px 22px; border-radius:100px; cursor:none; transition:all .25s;
+    }
+    .tab-btn.active { background:var(--gold); color:var(--bg); }
+    .tab-btn:hover:not(.active) { color:var(--text); background:var(--surface-hi); }
+    .menu-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .menu-item {
+      padding:26px 30px;
+      background:var(--surface); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      border:1px solid var(--border); border-radius:var(--radius);
+      transition:border-color .3s, background .3s, transform .3s;
+      position:relative; overflow:hidden;
+    }
+    .menu-item::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg, var(--gold), transparent);
+      transform:scaleX(0); transform-origin:left; transition:transform .4s;
+    }
+    .menu-item:hover::after { transform:scaleX(1); }
+    .menu-item:hover { border-color:var(--border-hi); background:var(--surface-hi); transform:translateY(-4px); }
+    .menu-badge {
+      display:inline-block; font-size:.56rem; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--gold); background:rgba(201,169,110,.10); border:1px solid rgba(201,169,110,.22);
+      border-radius:100px; padding:3px 10px; margin-bottom:12px;
+    }
+    .menu-item h3 { font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-weight:400; margin-bottom:7px; }
+    .menu-item p { font-size:.76rem; font-weight:300; line-height:1.62; color:var(--text-dim); margin-bottom:18px; }
+    .menu-price { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-weight:400; color:var(--gold); }
+
+    /* ── Ambience / Photo Grid ── */
+    .ambience { padding:110px 0; }
+    .amb-layout { display:grid; grid-template-columns:1.1fr 0.9fr; gap:20px; margin-top:52px; align-items:start; }
+    .amb-photo-main {
+      height:500px; border-radius:var(--radius-lg); overflow:hidden;
+      border:1px solid var(--border); position:relative;
+      transition:border-color .3s;
+    }
+    .amb-photo-main:hover { border-color:var(--border-hi); }
+    .amb-photo-main img { width:100%; height:100%; object-fit:cover; display:block; filter:brightness(.75) saturate(1.1); transition:filter .4s, transform .5s; }
+    .amb-photo-main:hover img { filter:brightness(.85); transform:scale(1.03); }
+    .amb-photo-label {
+      position:absolute; bottom:22px; left:24px;
+      font-family:'Cormorant Garamond',serif; font-size:1.45rem; font-weight:300; font-style:italic;
+      color:rgba(255,255,255,.72);
+    }
+    .amb-right { display:flex; flex-direction:column; gap:14px; }
+    .amb-photo-sm {
+      height:234px; border-radius:var(--radius); overflow:hidden;
+      border:1px solid var(--border); position:relative;
+      transition:transform .35s, border-color .3s;
+    }
+    .amb-photo-sm:hover { transform:scale(1.02); border-color:var(--border-hi); }
+    .amb-photo-sm img { width:100%; height:100%; object-fit:cover; display:block; filter:brightness(.72) saturate(1.1); transition:filter .3s; }
+    .amb-photo-sm:hover img { filter:brightness(.88); }
+    .amb-photo-sm .amb-photo-label { font-size:1.05rem; bottom:16px; left:18px; }
+
+    /* ── Events ── */
+    .events { padding:110px 0; }
+    .events-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:52px; }
+    .event-card {
+      padding:36px 40px;
+      background:var(--surface-md); backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px);
+      border:1px solid var(--border); border-radius:var(--radius-lg);
+      position:relative; overflow:hidden;
+      transition:border-color .3s, transform .3s;
+    }
+    .event-card:hover { border-color:var(--border-hi); transform:translateY(-4px); }
+    .event-card::before {
+      content:''; position:absolute; top:-80px; right:-60px;
+      width:260px; height:260px;
+      background:radial-gradient(circle,rgba(201,169,110,.14) 0%,transparent 70%);
+    }
+    .event-icon { font-size:2rem; margin-bottom:18px; }
+    .event-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.65rem; font-weight:400; margin-bottom:10px; }
+    .event-card p { font-size:.8rem; font-weight:300; line-height:1.75; color:var(--text-dim); }
+    .event-link {
+      display:inline-flex; align-items:center; gap:8px;
+      margin-top:22px; font-size:.68rem; font-weight:400; letter-spacing:.15em; text-transform:uppercase;
+      color:var(--gold); text-decoration:none;
+      transition:gap .2s;
+    }
+    .event-link:hover { gap:14px; }
+    .event-link::after { content:'→'; }
+
+    /* ── Reservation ── */
+    .reservation { padding:110px 0; }
+    .res-panel {
+      display:grid; grid-template-columns:1fr 1fr; gap:0;
+      background:var(--surface-md);
+      backdrop-filter:blur(40px); -webkit-backdrop-filter:blur(40px);
+      border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden;
+    }
+    .res-left {
+      padding:60px 52px;
+      background:rgba(201,169,110,.05);
+      border-right:1px solid var(--border);
+      position:relative;
+    }
+    .res-left::before {
+      content:''; position:absolute; top:-80px; left:-80px;
+      width:320px; height:320px;
+      background:radial-gradient(circle,rgba(201,169,110,.16) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .res-left .section-title { margin-bottom:18px; }
+    .res-desc { font-size:.8rem; font-weight:300; line-height:1.82; color:var(--text-dim); margin-bottom:36px; }
+    .res-info-item { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; }
+    .res-info-icon {
+      width:34px; height:34px; flex-shrink:0;
+      background:rgba(201,169,110,.10); border:1px solid rgba(201,169,110,.22);
+      border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:.95rem;
+    }
+    .res-info-text strong { display:block; font-size:.68rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase; color:var(--text); margin-bottom:2px; }
+    .res-info-text span { font-size:.76rem; font-weight:300; color:var(--text-dim); }
+    .res-right { padding:60px 52px; }
+    .res-right h3 { font-family:'Cormorant Garamond',serif; font-size:1.55rem; font-weight:400; margin-bottom:30px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    .form-group { display:flex; flex-direction:column; gap:7px; }
+    .form-group label { font-size:.6rem; font-weight:400; letter-spacing:.2em; text-transform:uppercase; color:var(--text-faint); }
+    .form-group input, .form-group select {
+      font-family:'Jost',sans-serif; font-size:.83rem; font-weight:300;
+      color:var(--text); background:rgba(255,255,255,.04);
+      border:1px solid var(--border); border-radius:12px; padding:13px 15px;
+      outline:none; transition:border-color .2s, background .2s; -webkit-appearance:none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color:rgba(201,169,110,.48); background:rgba(201,169,110,.04);
+    }
+    .form-group select option { background:#0f1016; }
+    .btn-reserve {
+      width:100%; margin-top:22px;
+      font-family:'Jost',sans-serif; font-size:.72rem; font-weight:400; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--bg); background:linear-gradient(135deg,#c9a96e,#a8864e);
+      border:none; border-radius:14px; padding:16px; cursor:none;
+      transition:opacity .2s, transform .2s; position:relative; overflow:hidden;
+    }
+    .btn-reserve::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,transparent 60%); }
+    .btn-reserve:hover { opacity:.87; transform:translateY(-2px); }
+
+    /* ── Reviews ── */
+    .reviews { padding:100px 0; }
+    .reviews-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:46px; }
+    .review-card {
+      padding:30px 34px;
+      background:var(--surface); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      border:1px solid var(--border); border-radius:var(--radius);
+      transition:border-color .3s, background .3s, transform .3s;
+    }
+    .review-card:hover { border-color:var(--border-hi); background:var(--surface-hi); transform:translateY(-4px); }
+    .review-stars { color:var(--gold); font-size:.82rem; letter-spacing:3px; margin-bottom:14px; }
+    .review-text { font-family:'Cormorant Garamond',serif; font-size:1.02rem; font-weight:400; font-style:italic; line-height:1.68; color:var(--text); margin-bottom:18px; }
+    .review-author { font-size:.65rem; font-weight:400; letter-spacing:.15em; text-transform:uppercase; color:var(--text-faint); }
+
+    /* ── Footer ── */
+    footer { position:relative; z-index:2; padding:76px 0 38px; border-top:1px solid var(--border); }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:36px; margin-bottom:58px; }
+    .footer-brand .nav-logo { font-size:1.35rem; display:block; margin-bottom:14px; }
+    .footer-brand p { font-size:.76rem; font-weight:300; line-height:1.78; color:var(--text-dim); max-width:270px; }
+    .footer-social { display:flex; gap:12px; margin-top:20px; }
+    .footer-social a {
+      width:34px; height:34px;
+      background:var(--surface); border:1px solid var(--border); border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; color:var(--text-dim); text-decoration:none;
+      transition:border-color .2s, color .2s;
+    }
+    .footer-social a:hover { border-color:var(--border-hi); color:var(--text); }
+    .footer-col h5 { font-size:.6rem; font-weight:400; letter-spacing:.22em; text-transform:uppercase; color:var(--text-faint); margin-bottom:18px; }
+    .footer-col ul { list-style:none; }
+    .footer-col li { margin-bottom:9px; }
+    .footer-col a { font-size:.8rem; font-weight:300; color:var(--text-dim); text-decoration:none; transition:color .2s; }
+    .footer-col a:hover { color:var(--text); }
+    .footer-bottom {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-top:28px; border-top:1px solid var(--border);
+      font-size:.65rem; font-weight:300; letter-spacing:.1em; color:var(--text-faint);
+    }
+
+    .divider { height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); margin:0 32px; }
+
+    /* Scroll reveal */
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    @media (max-width:900px) {
+      .about-grid,.menu-grid,.reviews-grid,.amb-layout,.events-grid,.res-panel,.stats-bar,.footer-grid { grid-template-columns:1fr; }
+      .about-main { grid-row:auto; }
+      .form-row { grid-template-columns:1fr; }
+      .res-left { border-right:none; border-bottom:1px solid var(--border); }
+      .nav-links { display:none; }
+      .hero-img-card { width:140px; height:100px; }
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>The Estate Cafe</h1>
-        <nav>
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#menu">Menu</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
 
-    <main>
-        <section id="home">
-            <h2>Welcome to The Estate Cafe</h2>
-            <p>Experience the finest coffee and cuisine in a historic setting.</p>
-        </section>
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
 
-        <section id="menu">
-            <h2>Our Menu</h2>
-            <p>Discover our carefully curated selection of beverages and dishes.</p>
-        </section>
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
 
-        <section id="about">
-            <h2>About Us</h2>
-            <p>Learn more about our cafe and our commitment to quality.</p>
-        </section>
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">The <span>Estate</span></a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#ambience">The Space</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#reservation">Reserve</a></li>
+      </ul>
+      <button class="nav-cta" onclick="document.getElementById('reservation').scrollIntoView({behavior:'smooth'})">Reserve a Table</button>
+    </div>
+  </nav>
 
-        <section id="contact">
-            <h2>Contact Us</h2>
-            <p>Get in touch with us for reservations or inquiries.</p>
-        </section>
-    </main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-pill">Now Open · Colonial Heights, VA</div>
+    <h1 class="hero-title">
+      Richmond's <em>Finest</em><br>Dining & Lounge
+    </h1>
+    <p class="hero-subtitle">Restaurant · Lounge · Largest Outdoor Patio in Richmond</p>
 
-    <footer>
-        <p>&copy; 2026 The Estate Cafe. All rights reserved.</p>
-    </footer>
+    <div class="hero-img-row">
+      <div class="hero-img-card">
+        <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719504851307-3YB1HNKFD9GGWUZUDZQJ/asset-2.jpg" alt="The Estate interior" loading="lazy" />
+        <span class="img-label">The Space</span>
+      </div>
+      <div class="hero-img-card">
+        <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719763574811-I7BVJPFI57A7FFD055PF/asset-7+%281%29.png" alt="The Estate dining" loading="lazy" />
+        <span class="img-label">Dining</span>
+      </div>
+      <div class="hero-img-card">
+        <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719763575208-NAFOUQ29VGW8C2XY8V85/asset-8+%281%29.png" alt="The Estate lounge" loading="lazy" />
+        <span class="img-label">Lounge</span>
+      </div>
+      <div class="hero-img-card">
+        <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719763571390-SGLX77HUPWRLAOGFPNTY/asset-10+%281%29.png" alt="The Estate ambience" loading="lazy" />
+        <span class="img-label">Ambience</span>
+      </div>
+    </div>
+
+    <div class="hero-cards">
+      <div class="hero-card">
+        <div class="hero-card-label">Phone</div>
+        <div class="hero-card-val"><span>📞</span> 804-722-3427</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-label">Location</div>
+        <div class="hero-card-val">Colonial Heights, VA</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-label">Fri – Sat</div>
+        <div class="hero-card-val">11AM – <span>12AM</span></div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-label">Mon – Thu</div>
+        <div class="hero-card-val">11AM – <span>10PM</span></div>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Discover</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">— Our Story</div>
+        <h2 class="section-title">A Premier <em>Destination</em><br>for Unforgettable Dining</h2>
+      </div>
+      <div class="about-grid reveal">
+        <div class="about-main">
+          <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/df80ae00-d844-4860-b6d8-2f565ea40e10/asset-3.png" alt="Estate interior" />
+          <div class="about-main-overlay">
+            <h3>Welcome to The Estate</h3>
+            <p>Colonial Heights' premier destination for an unforgettable dining experience — combining the elegance of fine dining with a relaxed and inviting atmosphere.</p>
+          </div>
+        </div>
+        <div class="about-small">
+          <div>
+            <div class="about-small-icon">🌿</div>
+            <h4>Outdoor Patio</h4>
+          </div>
+          <p>Boasting the largest outdoor patio in the Richmond area — an exceptional setting for al fresco dining and social gatherings.</p>
+        </div>
+        <div class="about-small">
+          <div>
+            <div class="about-small-icon">🛋️</div>
+            <h4>Plush Interiors</h4>
+          </div>
+          <p>Beautifully designed interiors featuring plush couches and comfortable seating — perfect for lounging and socialising after dinner.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-bar reveal">
+        <div class="stat-item">
+          <div class="stat-num">4.5★</div>
+          <div class="stat-label">Guest Rating</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5</div>
+          <div class="stat-label">Flatscreen TVs</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">#1</div>
+          <div class="stat-label">Patio in Richmond</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">7</div>
+          <div class="stat-label">Days a Week</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MENU -->
+  <section class="menu-section" id="menu">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">— À La Carte</div>
+        <h2 class="section-title">Crafted with <em>Finest</em> Ingredients</h2>
+      </div>
+      <div class="menu-tabs reveal">
+        <button class="tab-btn active" onclick="filterMenu('all',this)">All</button>
+        <button class="tab-btn" onclick="filterMenu('appetizers',this)">Appetizers</button>
+        <button class="tab-btn" onclick="filterMenu('entrees',this)">Entrées</button>
+        <button class="tab-btn" onclick="filterMenu('drinks',this)">Drinks</button>
+      </div>
+      <div class="menu-grid reveal">
+        <div class="menu-item" data-cat="appetizers">
+          <div class="menu-badge">Appetizer · #2 Most Liked</div>
+          <h3>Eggrolls</h3>
+          <p>Crispy golden eggrolls crafted by our expert culinary team, served with house dipping sauce</p>
+          <div class="menu-price">$13</div>
+        </div>
+        <div class="menu-item" data-cat="appetizers">
+          <div class="menu-badge">Appetizer · #3 Most Liked</div>
+          <h3>Wings</h3>
+          <p>Perfectly seasoned wings, available in multiple preparations. A fan favourite at The Estate</p>
+          <div class="menu-price">$16</div>
+        </div>
+        <div class="menu-item" data-cat="entrees">
+          <div class="menu-badge">Entrée · #1 Most Liked</div>
+          <h3>Lamb Lollipops</h3>
+          <p>Our signature dish — beautifully frenched lamb chops, expertly prepared and plated with Estate finesse</p>
+          <div class="menu-price">$32</div>
+        </div>
+        <div class="menu-item" data-cat="entrees">
+          <div class="menu-badge">Entrée · Grilled Classics</div>
+          <h3>Grilled Classics</h3>
+          <p>Premium grilled selections prepared by our culinary team using the finest available ingredients</p>
+          <div class="menu-price">Market Price</div>
+        </div>
+        <div class="menu-item" data-cat="entrees">
+          <div class="menu-badge">Entrée · Estate Classics</div>
+          <h3>Estate Classics</h3>
+          <p>Signature Estate creations that define our culinary identity — rich, indulgent, and unforgettable</p>
+          <div class="menu-price">Market Price</div>
+        </div>
+        <div class="menu-item" data-cat="entrees">
+          <div class="menu-badge">Entrée · Pasta</div>
+          <h3>Estate Pastas</h3>
+          <p>Handcrafted pasta dishes featuring house-made sauces and premium ingredients sourced with care</p>
+          <div class="menu-price">Market Price</div>
+        </div>
+        <div class="menu-item" data-cat="drinks">
+          <div class="menu-badge">Cocktail · Craft</div>
+          <h3>Craft Cocktails</h3>
+          <p>Twists on classic American cocktails alongside specialty drinks featuring kitchen-inspired flavour profiles</p>
+          <div class="menu-price">Ask Staff</div>
+        </div>
+        <div class="menu-item" data-cat="drinks">
+          <div class="menu-badge">Beverages</div>
+          <h3>Coca-Cola</h3>
+          <p>Ice-cold Coca-Cola and a full selection of beverages to complement every dish on the menu</p>
+          <div class="menu-price">2 for $4</div>
+        </div>
+        <div class="menu-item" data-cat="appetizers">
+          <div class="menu-badge">Soup & Salad</div>
+          <h3>Soup & Salad</h3>
+          <p>Fresh, crisp salads and hearty soups made daily from quality ingredients by our kitchen team</p>
+          <div class="menu-price">Ask Staff</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMBIENCE -->
+  <section class="ambience" id="ambience">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">— The Space</div>
+        <h2 class="section-title">Three <em>Distinct</em> Atmospheres</h2>
+      </div>
+      <div class="amb-layout reveal">
+        <div class="amb-left">
+          <div class="amb-photo-main">
+            <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719763858126-0H31CZPLWMK7VTA6SYXX/asset-12+%281%29.png" alt="Estate dining room" />
+            <span class="amb-photo-label">Main Dining Room</span>
+          </div>
+        </div>
+        <div class="amb-right">
+          <div class="amb-photo-sm">
+            <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719763905077-WYPJRX8419YC968I5GVL/asset-9+%281%29+%281%29.png" alt="Estate outdoor patio" />
+            <span class="amb-photo-label">Outdoor Patio</span>
+          </div>
+          <div class="amb-photo-sm">
+            <img src="https://images.squarespace-cdn.com/content/v1/667c468326737d3060f60e3b/1719763907220-J2V9MV0R6YIG41R15XRU/asset-6+%281%29.png" alt="Estate lounge seating" />
+            <span class="amb-photo-label">Lounge Seating</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="events" id="events">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">— Host With Us</div>
+        <h2 class="section-title">Make Every <em>Occasion</em><br>Unforgettable</h2>
+      </div>
+      <div class="events-grid reveal">
+        <div class="event-card">
+          <div class="event-icon">🎉</div>
+          <h3>Private Events & Parties</h3>
+          <p>From intimate anniversaries to extravagant celebrations — our dedicated events team handles every detail. Customisable food and beverage packages to suit every budget and taste.</p>
+          <a href="mailto:info@theestaterl.com" class="event-link">Enquire Now</a>
+        </div>
+        <div class="event-card">
+          <div class="event-icon">🍽️</div>
+          <h3>Corporate & Group Dining</h3>
+          <p>Plated courses, passed hors d'oeuvres, and buffet-style dinners — all customisable to your preferences. Our experienced culinary team goes the extra mile for every group event.</p>
+          <a href="mailto:info@theestaterl.com" class="event-link">Plan Your Event</a>
+        </div>
+        <div class="event-card">
+          <div class="event-icon">📺</div>
+          <h3>Game Nights & Sports</h3>
+          <p>Catch every big game on our five flatscreen TVs. The Estate is Colonial Heights' favourite destination for game nights — great food, great drinks, great company.</p>
+          <a href="#reservation" class="event-link">Book Your Spot</a>
+        </div>
+        <div class="event-card">
+          <div class="event-icon">🌙</div>
+          <h3>Romantic Evenings</h3>
+          <p>Whether it's a first date or a golden anniversary, our calm and inviting atmosphere creates the perfect setting for romance. Impeccable service guaranteed.</p>
+          <a href="#reservation" class="event-link">Reserve a Table</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section class="reservation" id="reservation">
+    <div class="container">
+      <div class="res-panel reveal">
+        <div class="res-left">
+          <div class="section-label">— Reserve</div>
+          <h2 class="section-title">Secure Your<br><em>Table</em></h2>
+          <p class="res-desc">Whether you're planning a family dinner, a romantic evening, or a group event — our team ensures every visit to The Estate is exceptional.</p>
+          <div class="res-info-item">
+            <div class="res-info-icon">🕐</div>
+            <div class="res-info-text">
+              <strong>Hours</strong>
+              <span>Mon–Thu: 11AM–10PM · Fri–Sat: 11AM–12AM · Sun: 11AM–8PM</span>
+            </div>
+          </div>
+          <div class="res-info-item">
+            <div class="res-info-icon">📍</div>
+            <div class="res-info-text">
+              <strong>Address</strong>
+              <span>3650 Boulevard, Colonial Heights, VA 23834</span>
+            </div>
+          </div>
+          <div class="res-info-item">
+            <div class="res-info-icon">📞</div>
+            <div class="res-info-text">
+              <strong>Phone</strong>
+              <span>804-722-3427</span>
+            </div>
+          </div>
+          <div class="res-info-item">
+            <div class="res-info-icon">✉️</div>
+            <div class="res-info-text">
+              <strong>Email</strong>
+              <span>info@theestaterl.com</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-right">
+          <h3>Make a Reservation</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" placeholder="First name" />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" placeholder="Last name" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" />
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <select>
+                <option>11:00 AM</option>
+                <option>12:00 PM</option>
+                <option>1:00 PM</option>
+                <option>6:00 PM</option>
+                <option>7:00 PM</option>
+                <option>8:00 PM</option>
+                <option>9:00 PM</option>
+                <option>10:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Guests</label>
+              <select>
+                <option>1 Guest</option>
+                <option>2 Guests</option>
+                <option>3 Guests</option>
+                <option>4 Guests</option>
+                <option>5+ Guests</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Occasion</label>
+              <select>
+                <option>Dinner</option>
+                <option>Lunch</option>
+                <option>Anniversary</option>
+                <option>Birthday</option>
+                <option>Corporate</option>
+                <option>Game Night</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com" />
+          </div>
+          <button class="btn-reserve">Request Reservation</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="reviews">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">— Guest Reviews</div>
+        <h2 class="section-title">What Our <em>Guests</em> Say</h2>
+      </div>
+      <div class="reviews-grid reveal">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <div class="review-text">"The Estate is Richmond's best-kept secret. The lamb lollipops are extraordinary and the outdoor patio on a warm evening is just magical."</div>
+          <div class="review-author">— Google Review, Colonial Heights</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <div class="review-text">"RVA's sophisticated escape — that tagline is earned. Impeccable service, beautiful interiors, and a cocktail menu that rivals any fine dining spot in the city."</div>
+          <div class="review-author">— Yelp Review, Richmond</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <div class="review-text">"We hosted our anniversary dinner here and it was perfect from start to finish. The private event team thought of everything we didn't even know to ask for."</div>
+          <div class="review-author">— DoorDash Review</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo">The <span>Estate</span></a>
+          <p>Colonial Heights' premier destination for fine dining, craft cocktails, and unforgettable events. Richmond's sophisticated escape.</p>
+          <div class="footer-social">
+            <a href="https://www.facebook.com/profile.php?id=61558015029613" target="_blank" rel="noopener">f</a>
+            <a href="https://www.instagram.com/estateloungeva/" target="_blank" rel="noopener">ig</a>
+            <a href="https://www.yelp.com/biz/the-estate-restaurant-and-lounge-colonial-heights" target="_blank" rel="noopener">y</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Navigate</h5>
+          <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#ambience">The Space</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#reservation">Reserve</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Hours</h5>
+          <ul>
+            <li><a href="#">Mon–Thu: 11AM–10PM</a></li>
+            <li><a href="#">Fri–Sat: 11AM–12AM</a></li>
+            <li><a href="#">Sunday: 11AM–8PM</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Contact</h5>
+          <ul>
+            <li><a href="tel:8047223427">804-722-3427</a></li>
+            <li><a href="mailto:info@theestaterl.com">info@theestaterl.com</a></li>
+            <li><a href="https://maps.google.com/?q=3650+Boulevard+Colonial+Heights+VA" target="_blank" rel="noopener">3650 Boulevard, VA 23834</a></li>
+            <li><a href="https://estateloungeva.froogleonline.io" target="_blank" rel="noopener">Order Online</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 The Estate Restaurant & Lounge, Colonial Heights, VA</span>
+        <span>info@theestaterl.com · 804-722-3427</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+    (function animCursor(){
+      cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+      rx+=(mx-rx)*.13; ry+=(my-ry)*.13;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(animCursor);
+    })();
+
+    // Scroll reveal
+    const reveals=document.querySelectorAll('.reveal');
+    new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+    },{threshold:.1}).observe=function(){};
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+    },{threshold:.1});
+    reveals.forEach(el=>obs.observe(el));
+
+    // Menu filter
+    function filterMenu(cat,btn){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(item=>{
+        item.style.display=(cat==='all'||item.dataset.cat===cat)?'block':'none';
+      });
+    }
+    document.querySelectorAll('.menu-item').forEach(i=>i.style.display='block');
+
+    // Orb parallax
+    document.addEventListener('mousemove',e=>{
+      const x=(e.clientX/window.innerWidth-.5)*28;
+      const y=(e.clientY/window.innerHeight-.5)*18;
+      document.querySelectorAll('.orb').forEach((o,i)=>{
+        const f=(i+1)*.45;
+        o.style.transform=`translate(${x*f}px,${y*f}px) scale(${1+i*.03})`;
+      });
+    });
+  </script>
 </body>
 </html>
